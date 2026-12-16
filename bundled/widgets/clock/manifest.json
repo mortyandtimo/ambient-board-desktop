@@ -1,0 +1,19 @@
+{
+  "id": "clock",
+  "name": "时钟",
+  "version": "1.0.0",
+  "sdk": "1.0",
+  "description": "支持原生大字与点阵数码双皮肤的实景时钟，可同屏放置多个独立实例",
+  "entry": "main.js",
+  "style": "style.css",
+  "defaultSkin": "native",
+  "skins": [
+    { "id": "native", "name": "原生湖景" },
+    { "id": "matrix", "name": "点阵数码" }
+  ],
+  "defaultW": 352,
+  "defaultH": 214,
+  "minW": 220,
+  "minH": 130,
+  "capabilities": []
+}

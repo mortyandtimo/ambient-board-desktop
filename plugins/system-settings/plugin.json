@@ -1,0 +1,10 @@
+{
+  "id": "system-settings",
+  "name": "系统设置面板",
+  "version": "0.1.0",
+  "description": "默认 8 分类系统设置窗口；支持其他插件注入自定义分类，也可直接复制客制化或安装高优先级设置插件完全替换。",
+  "defaultEnabled": true,
+  "scopes": ["shell:settings", "style:global", "storage:kv"],
+  "entry": "main.js",
+  "style": "style.css"
+}

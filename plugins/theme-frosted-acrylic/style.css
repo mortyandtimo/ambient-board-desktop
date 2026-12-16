@@ -1,0 +1,18 @@
+/* Frosted Acrylic Glass Style Plugin (granted via style:global) */
+.surface-card:not(.clock):not(.note) {
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  outline: 1px solid rgba(255, 255, 255, 0.72);
+}
+:root[data-surface="dark"] .surface-card:not(.clock):not(.note) {
+  background: rgba(20, 28, 44, 0.68) !important;
+  outline: 1px solid rgba(148, 178, 220, 0.24);
+}
+.surface-card.note:not(.capsule) {
+  background: rgba(255, 244, 206, 0.8) !important;
+  backdrop-filter: blur(14px);
+}
+:root[data-surface="dark"] .surface-card.note:not(.capsule) {
+  background: rgba(59, 51, 37, 0.78) !important;
+}

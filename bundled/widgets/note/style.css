@@ -1,0 +1,47 @@
+.pkg-note {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 18px 13px;
+  gap: 6px;
+  box-sizing: border-box;
+}
+.pkg-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+.pkg-note-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+}
+.pkg-note-tools {
+  display: flex;
+  gap: 2px;
+}
+.pkg-note-ta {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  outline: none;
+  resize: none;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  line-height: 1.75;
+  cursor: text;
+  user-select: text;
+  scrollbar-width: thin;
+}
+.pkg-note-ta:focus-visible {
+  outline: none;
+}
+.pkg-note-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  opacity: 0.78;
+}

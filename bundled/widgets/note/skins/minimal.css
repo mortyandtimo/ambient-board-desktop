@@ -1,0 +1,9 @@
+.surface-bg {
+  --card-fill-color: var(--paper);
+}
+.pkg-note {
+  color: var(--fg);
+}
+.pkg-note-head button {
+  color: var(--fg-dim);
+}

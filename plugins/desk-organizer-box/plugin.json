@@ -1,0 +1,10 @@
+{
+  "id": "desk-organizer-box",
+  "name": "桌面收纳格",
+  "version": "1.0.0",
+  "description": "由插件注册的自定义 DOM 收纳格子组件：支持常用链接与工具分类收纳、网格/清单视图切换与胶囊收起。",
+  "defaultEnabled": true,
+  "scopes": ["card:dom", "style:global", "storage:kv", "shell:menu"],
+  "entry": "main.js",
+  "style": "style.css"
+}

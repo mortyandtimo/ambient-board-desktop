@@ -1,0 +1,10 @@
+{
+  "id": "theme-cyber-ink",
+  "name": "极夜终端样式",
+  "version": "1.0.0",
+  "description": "演示插件全面接管全局视觉语言：锐利 6px 圆角、等宽标题与精密技术线框，停用即瞬时还原。",
+  "defaultEnabled": false,
+  "scopes": ["style:theme", "style:global"],
+  "entry": "main.js",
+  "style": "style.css"
+}

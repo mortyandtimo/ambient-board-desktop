@@ -1,0 +1,9 @@
+{
+  "id": "style-tuner",
+  "name": "卡片外观微调扩展",
+  "version": "1.0.0",
+  "description": "向桌面右键菜单注入卡片圆角、边框与快速毛玻璃开关，配置通过插件存储持久化。",
+  "defaultEnabled": true,
+  "scopes": ["style:theme", "style:global", "storage:kv", "shell:menu"],
+  "entry": "main.js"
+}

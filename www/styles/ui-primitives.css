@@ -1,0 +1,119 @@
+/* Ambient Board v8 — Domain-Agnostic Declarative UI Primitives */
+.ui-stack { display: flex; min-width: 0; }
+.ui-stack.dir-col { flex-direction: column; }
+.ui-stack.dir-row { flex-direction: row; }
+.ui-grid { display: grid; min-width: 0; }
+.ui-box { border-radius: var(--surf-irad); min-width: 0; }
+.ui-box.is-soft { background: var(--card-chip); }
+.ui-box.is-outline { border: 1px solid var(--card-border); }
+.ui-box.is-highlight { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.36); }
+.ui-box.is-selected { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.48); }
+.ui-divider { height: 1px; background: var(--card-border); width: 100%; }
+
+.ui-text { margin: 0; min-width: 0; word-break: break-word; }
+.ui-text.sz-xs { font-size: 10.6px; }
+.ui-text.sz-sm { font-size: 11.8px; }
+.ui-text.sz-md { font-size: 13px; }
+.ui-text.sz-lg { font-size: 16px; line-height: 1.25; }
+.ui-text.sz-xl { font-size: 22px; line-height: 1.12; }
+.ui-text.sz-hero { font-size: 38px; line-height: 1; font-weight: 300; }
+.ui-text.is-mono { font-family: var(--font-mono); }
+.ui-text.is-bold { font-weight: 650; }
+.ui-text.is-strike { text-decoration: line-through; opacity: 0.52; }
+.ui-text.is-trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.tone-fg { color: var(--fg); }
+.tone-sec { color: var(--fg-sec); }
+.tone-dim { color: var(--fg-dim); }
+.tone-accent { color: var(--accent); }
+.tone-ok { color: var(--ok); }
+.tone-warn { color: var(--warn); }
+.tone-danger { color: var(--danger); }
+.tone-violet { color: var(--violet); }
+
+.ui-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+  background: var(--card-chip); color: var(--fg-sec); white-space: nowrap; flex-shrink: 0;
+}
+.ui-badge.is-mono { font-family: var(--font-mono); }
+.ui-badge.tone-accent { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+.ui-badge.tone-ok { background: rgba(52, 211, 153, 0.16); color: var(--ok); }
+.ui-badge.tone-warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+.ui-badge.tone-danger { background: rgba(248, 113, 113, 0.16); color: var(--danger); }
+.ui-badge.tone-violet { background: rgba(167, 139, 250, 0.18); color: var(--violet); }
+.ui-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.ui-orb { border-radius: 50%; flex-shrink: 0; }
+.ui-orb.is-sun {
+  width: 34px; height: 34px;
+  background: radial-gradient(circle at 34% 34%, #fef08a, #f59e0b 66%, #ea580c);
+}
+
+.ui-bar-track { width: 100%; border-radius: 99px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+.ui-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+.ui-bar-fill.tone-ok { background: var(--ok); }
+.ui-bar-fill.tone-warn { background: var(--warn); }
+.ui-bar-fill.tone-violet { background: var(--violet); }
+.ui-bar-fill.tone-danger { background: var(--danger); }
+.ui-bar-fill.is-pulse {
+  background: linear-gradient(90deg, var(--accent), var(--violet), var(--accent));
+  background-size: 200% 100%; animation: barShimmer 1.3s linear infinite;
+}
+
+.ui-ring-btn {
+  width: 100%; height: 100%; border: none; background: transparent;
+  display: flex; align-items: center; justify-content: center; position: relative; padding: 4px;
+}
+.ui-ring-center { position: absolute; display: flex; flex-direction: column; align-items: center; line-height: 1.15; pointer-events: none; }
+
+.ui-btn {
+  border: 1px solid transparent; background: var(--card-chip); color: var(--fg);
+  border-radius: 999px; padding: 4px 10px; font-size: 11.4px; font-weight: 550;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease; min-width: 0;
+}
+.ui-btn:hover { background: var(--card-chip-hover); }
+.ui-btn:active { transform: scale(0.97); }
+.ui-btn.v-primary { background: var(--accent); color: var(--accent-fg); font-weight: 650; }
+.ui-btn.v-primary:hover { filter: brightness(1.08); background: var(--accent); }
+.ui-btn.v-ok { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.36); color: var(--ok); font-weight: 650; }
+.ui-btn.v-danger { background: rgba(248, 113, 113, 0.15); border-color: rgba(248, 113, 113, 0.32); color: var(--danger); }
+.ui-btn.v-ghost { background: transparent; color: var(--fg-sec); padding: 3px 7px; }
+.ui-btn.v-ghost:hover { background: var(--card-chip); color: var(--fg); }
+.ui-btn.v-chip { padding: 3px 9px; font-size: 10.8px; border-color: var(--card-border); }
+.ui-btn.v-chip.is-active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 650; }
+.ui-btn.v-row { width: 100%; justify-content: flex-start; text-align: left; border-radius: var(--surf-irad); padding: 7px 9px; border-color: transparent; }
+.ui-btn.v-row.is-active { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); }
+.ui-btn.v-tile {
+  width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; border-radius: var(--surf-irad); padding: 8px 6px; border-color: var(--card-border);
+}
+.ui-btn.v-tile:hover { border-color: var(--accent); }
+
+.ui-toggle-tile {
+  width: 100%; height: 100%; border: none; background: transparent; padding: 11px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+  text-align: left; transition: background 0.18s ease;
+}
+.ui-toggle-tile.is-on { background: rgba(56, 189, 248, 0.14); }
+.ui-toggle-tile.is-on.tone-violet { background: rgba(167, 139, 250, 0.18); }
+.ui-toggle-orb {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--card-chip);
+  display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+}
+.ui-toggle-tile.is-on .ui-toggle-orb { background: var(--accent); color: var(--accent-fg); }
+.ui-toggle-tile.is-on.tone-violet .ui-toggle-orb { background: var(--violet); color: #160c2e; }
+
+.ui-input {
+  background: var(--card-chip); border: 1px solid var(--card-border); border-radius: 10px;
+  padding: 4px 8px; font-size: 11.8px; outline: none; min-width: 0; transition: border-color 0.15s ease;
+}
+.ui-input:focus { border-color: var(--accent); }
+.ui-input.is-mono { font-family: var(--font-mono); }
+
+.ui-code {
+  margin: 0; padding: 9px; border-radius: var(--surf-irad); background: rgba(0, 0, 0, 0.28);
+  font-family: var(--font-mono); font-size: 10.4px; line-height: 1.45; color: var(--ok);
+  overflow: auto; white-space: pre-wrap; max-height: 240px;
+}

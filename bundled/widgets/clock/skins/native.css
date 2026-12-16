@@ -1,0 +1,11 @@
+.surface-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to top right, rgba(6, 26, 46, 0.72), rgba(6, 26, 46, 0.16) 65%), url("assets/lake.jpg") center/cover;
+  opacity: calc(var(--card-bg-alpha, 100) / 100);
+}
+.clk-native {
+  color: #ffffff;
+}

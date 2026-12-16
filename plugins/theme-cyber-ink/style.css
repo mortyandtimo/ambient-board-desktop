@@ -1,0 +1,11 @@
+/* Cyber Ink Technical Style Plugin (granted via style:global) */
+.surface-card {
+  border-radius: 6px !important;
+  outline: 1px solid color-mix(in srgb, var(--accent) 42%, var(--edge)) !important;
+}
+.surface-card h3,
+.time strong,
+.timer strong {
+  font-family: var(--font-mono) !important;
+  letter-spacing: -0.02em;
+}

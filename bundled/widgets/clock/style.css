@@ -1,0 +1,46 @@
+.clk-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px 24px;
+  gap: 5px;
+  box-sizing: border-box;
+}
+.clk-main {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.clk-main strong {
+  font: 500 54px/1.04 "Segoe UI Variable", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.clk-sec, .clk-ampm {
+  font-style: normal;
+  font-size: 20px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.clk-date {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.94;
+}
+.clk-tag {
+  font-size: 12px;
+  opacity: 0.84;
+}
+.clk-bar {
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.clk-bar i {
+  display: block;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.92);
+}

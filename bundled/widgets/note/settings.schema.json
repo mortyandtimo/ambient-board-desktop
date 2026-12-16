@@ -1,0 +1,7 @@
+{
+  "fields": [
+    { "key": "heading", "label": "顶部标题", "type": "text", "default": "随手记" },
+    { "key": "fontSize", "label": "正文字号 (px)", "type": "number", "min": 12, "max": 22, "default": 14 },
+    { "key": "showWordCount", "label": "显示字数统计", "type": "boolean", "default": true }
+  ]
+}

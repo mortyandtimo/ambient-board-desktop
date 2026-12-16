@@ -1,0 +1,8 @@
+{
+  "fields": [
+    { "key": "caption", "label": "照片说明", "type": "text", "default": "湖畔清晨" },
+    { "key": "fitMode", "label": "裁剪方式", "type": "select", "default": "cover", "options": [["cover", "铺满裁剪"], ["contain", "完整留白"]] },
+    { "key": "grayscale", "label": "黑白滤镜", "type": "boolean", "default": false },
+    { "key": "imageUrl", "label": "自定义图片地址（留空用内置图）", "type": "text", "default": "" }
+  ]
+}

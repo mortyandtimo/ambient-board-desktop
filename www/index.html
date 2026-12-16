@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>我的桌面</title>
+    <link rel="stylesheet" href="styles/board.css" />
+    <link rel="stylesheet" href="styles/widgets.css" />
+    <link rel="stylesheet" href="styles/library.css" />
+    <link rel="stylesheet" href="styles/settings.css" />
+    <link rel="stylesheet" href="styles/component-manager.css" />
+    <link rel="stylesheet" href="styles/ui-primitives.css" />
+  </head>
+  <body>
+    <main id="viewport" aria-label="无边框桌面画布">
+      <div id="world"></div>
+    </main>
+    <div id="hud-pill" hidden></div>
+    <div id="menu" class="menu" hidden></div>
+    <div id="guides"></div>
+    <div id="marquee" hidden></div>
+    <div id="sel-bar" role="toolbar" aria-label="多选操作" hidden></div>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="row">
+        <h2 id="panel-title"></h2>
+        <button title="关闭" id="close"><i data-lucide="x"></i></button>
+      </div>
+      <section id="fields"></section>
+    </dialog>
+    <output id="notice" role="status" hidden></output>
+    <input type="file" id="file" hidden accept=".json,.js" />
+    <script src="vendor/lucide.min.js"></script>
+    <script src="vendor/panzoom.min.js"></script>
+    <script src="core/ui-renderer.js"></script>
+    <script src="core/plane.js"></script>
+    <script src="core/desktop-bridge.js"></script>
+    <script src="core/feed-parser.js"></script>
+    <script src="input/bindings.js"></script>
+    <script src="settings/appearance.js"></script>
+    <script src="core/storage.js"></script>
+    <script src="core/host.js"></script>
+    <script src="sdk/v1/schema-form.js"></script>
+    <script src="sdk/v1/sdk.js"></script>
+    <script src="core/plugin-runtime.js"></script>
+    <script src="core/history.js"></script>
+    <script src="core/selection.js"></script>
+    <script src="core/pointer.js"></script>
+    <script src="input/dispatcher.js"></script>
+    <script src="cards/rss.js"></script>
+    <script src="cards/local.js"></script>
+    <script src="ui/window-stack.js"></script>
+    <script src="ui/widget-studio.js"></script>
+    <script src="ui/library.js"></script>
+    <script src="ui/plugin-center.js"></script>
+    <script src="ui/shortcuts-window.js"></script>
+    <script src="ui/card-settings.js"></script>
+    <script src="ui/component-manager.js"></script>
+    <script src="ui/settings-panel.js"></script>
+    <script src="ui/context-menu.js"></script>
+    <script src="controls.js"></script>
+  </body>
+</html>

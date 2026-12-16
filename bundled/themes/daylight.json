@@ -1,0 +1,5 @@
+{
+  "id": "daylight",
+  "name": "日光清透",
+  "tokens": { "--bg": "#e5edf7", "--paper": "#ffffff", "--accent": "#2563eb" }
+}

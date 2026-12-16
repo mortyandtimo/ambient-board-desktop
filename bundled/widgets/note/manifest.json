@@ -1,0 +1,19 @@
+{
+  "id": "note",
+  "name": "便签",
+  "version": "1.0.0",
+  "sdk": "1.0",
+  "description": "内容独立存储的有状态便签组件，布局撤销绝不回滚正文内容",
+  "entry": "main.js",
+  "style": "style.css",
+  "defaultSkin": "warm",
+  "skins": [
+    { "id": "warm", "name": "暖纸便签" },
+    { "id": "minimal", "name": "极简白纸" }
+  ],
+  "defaultW": 292,
+  "defaultH": 188,
+  "minW": 196,
+  "minH": 132,
+  "capabilities": []
+}

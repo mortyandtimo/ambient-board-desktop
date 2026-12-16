@@ -1,0 +1,8 @@
+{
+  "id": "default-desk",
+  "name": "默认自由组合",
+  "items": [
+    { "id": "home-clock", "packageId": "clock", "skin": "native", "x": 230, "y": 192, "w": 352, "h": 214 },
+    { "id": "home-note", "packageId": "note", "skin": "warm", "x": 598, "y": 490, "w": 292, "h": 188 }
+  ]
+}

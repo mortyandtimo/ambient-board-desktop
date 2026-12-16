@@ -1,0 +1,145 @@
+{
+  "id": "ext-parcel-reminder",
+  "title": "快递派送提醒",
+  "source": "external-fixture",
+  "sizing": "free",
+  "w": 292,
+  "minW": 236,
+  "maxW": 440,
+  "minH": 124,
+  "preferredDir": "NE",
+  "anim": "glide",
+  "pinned": false,
+  "ttl": 60,
+  "tone": "accent",
+  "permissions": {
+    "canUpdateSelf": true,
+    "canRemoveSelf": true,
+    "canPinSelf": true
+  },
+  "state": {
+    "carrier": "顺丰速运 · SF1482",
+    "item": "机械键盘轴体 · 90颗",
+    "pickupCode": "丰巢 3-14-08",
+    "eta": "今日 18:30 前取件免保管费",
+    "picked": false
+  },
+  "computed": {
+    "statusLabel": {
+      "op": "ternary",
+      "cond": { "ref": "state.picked" },
+      "then": "已取件",
+      "else": "待取件"
+    },
+    "statusTone": {
+      "op": "ternary",
+      "cond": { "ref": "state.picked" },
+      "then": "ok",
+      "else": "warn"
+    },
+    "toggleText": {
+      "op": "ternary",
+      "cond": { "ref": "state.picked" },
+      "then": "标为未取",
+      "else": "标记已取"
+    }
+  },
+  "view": {
+    "type": "stack",
+    "dir": "col",
+    "pad": 14,
+    "gap": 8,
+    "children": [
+      {
+        "type": "stack",
+        "dir": "row",
+        "justify": "space-between",
+        "align": "center",
+        "gap": 6,
+        "children": [
+          { "type": "badge", "label": "{{state.carrier}}", "tone": "accent", "mono": true, "dot": true },
+          { "type": "badge", "label": "{{computed.statusLabel}}", "tone": { "ref": "computed.statusTone" } }
+        ]
+      },
+      {
+        "type": "text",
+        "value": "{{state.item}}",
+        "size": "md",
+        "bold": true,
+        "strike": { "ref": "state.picked" },
+        "truncate": true
+      },
+      {
+        "type": "box",
+        "variant": "soft",
+        "pad": 8,
+        "when": { "not": { "ref": "state.picked" } },
+        "children": [
+          {
+            "type": "stack",
+            "dir": "col",
+            "gap": 2,
+            "children": [
+              { "type": "text", "value": "取件码：{{state.pickupCode}}", "size": "sm", "tone": "accent", "bold": true, "mono": true },
+              { "type": "text", "value": "{{state.eta}}", "size": "xs", "tone": "dim", "truncate": true }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "value": "已确认取回，可留作记录或归还画布空间。",
+        "size": "xs",
+        "tone": "ok",
+        "when": { "ref": "state.picked" }
+      },
+      {
+        "type": "stack",
+        "dir": "row",
+        "justify": "space-between",
+        "align": "center",
+        "gap": 6,
+        "children": [
+          {
+            "type": "button",
+            "variant": { "ternary": { "cond": { "ref": "state.picked" }, "then": "chip", "else": "ok" } },
+            "label": "{{computed.toggleText}}",
+            "action": "toggle_picked"
+          },
+          {
+            "type": "stack",
+            "dir": "row",
+            "gap": 5,
+            "children": [
+              {
+                "type": "button",
+                "variant": "chip",
+                "label": "留住",
+                "action": "pin_card",
+                "when": { "not": { "ref": "surface.pinned" } }
+              },
+              {
+                "type": "button",
+                "variant": "ghost",
+                "label": "归还空间",
+                "action": "dismiss"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "actions": {
+    "toggle_picked": [
+      { "op": "toggle", "path": "picked" }
+    ],
+    "pin_card": [
+      { "op": "patchSurface", "patch": { "pinned": true, "ttl": null, "tone": "ok" } },
+      { "op": "notify", "text": "已将快递提醒留住为常驻卡片。" }
+    ],
+    "dismiss": [
+      { "op": "removeSelf", "reason": "快递提醒已移除，空间已归还。" }
+    ]
+  }
+}

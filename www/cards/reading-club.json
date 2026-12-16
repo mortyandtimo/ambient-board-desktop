@@ -1,0 +1,68 @@
+{
+  "id": "check-in-qa",
+  "title": "线下读书会",
+  "w": 287,
+  "minW": 218,
+  "sizing": "free",
+  "state": {
+    "present": 0,
+    "capacity": 6
+  },
+  "view": {
+    "type": "stack",
+    "pad": 16,
+    "gap": 10,
+    "children": [
+      {
+        "type": "text",
+        "value": "线下读书会",
+        "bold": true
+      },
+      {
+        "type": "text",
+        "value": "已到 {{state.present}} / {{state.capacity}} 人"
+      },
+      {
+        "type": "stack",
+        "dir": "row",
+        "gap": 6,
+        "children": [
+          {
+            "type": "button",
+            "action": "in",
+            "label": "签到"
+          },
+          {
+            "type": "button",
+            "action": "out",
+            "label": "撤销"
+          },
+          {
+            "type": "button",
+            "action": "finish",
+            "label": "散场"
+          }
+        ]
+      }
+    ]
+  },
+  "actions": {
+    "in": {
+      "op": "inc",
+      "path": "present",
+      "by": 1,
+      "min": 0,
+      "max": 6
+    },
+    "out": {
+      "op": "inc",
+      "path": "present",
+      "by": -1,
+      "min": 0,
+      "max": 6
+    },
+    "finish": {
+      "op": "removeSelf"
+    }
+  }
+}

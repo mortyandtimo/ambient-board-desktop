@@ -1,0 +1,23 @@
+# Build outputs & local release archives
+/target/
+/dist/
+/build/
+
+# Legacy v1 C++ prototype leftovers & local scratch files
+/800
+/CMakeLists.txt
+/src/*.cpp
+/src/*.h
+!/src/resource.h
+
+# Keep only WebView2Loader.dll (x64) and LICENSE.txt needed by build.ps1; ignore NuGet archive & 58 MB SDK bloat
+/third_party/webview2/*.nupkg
+/third_party/webview2/sdk/*
+!/third_party/webview2/sdk/LICENSE.txt
+!/third_party/webview2/sdk/build/
+/third_party/webview2/sdk/build/*
+!/third_party/webview2/sdk/build/native/
+/third_party/webview2/sdk/build/native/*
+!/third_party/webview2/sdk/build/native/x64/
+/third_party/webview2/sdk/build/native/x64/*
+!/third_party/webview2/sdk/build/native/x64/WebView2Loader.dll

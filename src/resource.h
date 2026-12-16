@@ -1,0 +1,6 @@
+#pragma once
+#define IDI_APP_ICON 101
+#define IDM_TRAY_SHOW 2001
+#define IDM_TRAY_HIDE 2002
+#define IDM_TRAY_DATADIR 2003
+#define IDM_TRAY_QUIT 2004

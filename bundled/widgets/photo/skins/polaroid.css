@@ -1,0 +1,14 @@
+.surface-bg {
+  --card-fill-color: #fffef8;
+}
+.pkg-photo {
+  padding: 12px 12px 10px;
+  gap: 8px;
+}
+.pkg-photo img {
+  border-radius: 4px;
+}
+.pkg-photo-cap {
+  color: #263f43;
+  text-align: center;
+}

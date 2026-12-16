@@ -1,0 +1,9 @@
+{
+  "fields": [
+    { "key": "format24", "label": "24 小时制", "type": "boolean", "default": true },
+    { "key": "showSeconds", "label": "显示秒数", "type": "boolean", "default": false },
+    { "key": "showDate", "label": "显示日期与星期", "type": "boolean", "default": true },
+    { "key": "tagline", "label": "自定义角标文字", "type": "text", "default": "", "placeholder": "例如：专注当下" },
+    { "key": "dotColor", "label": "点阵高亮色", "type": "color", "default": "#ed402e" }
+  ]
+}

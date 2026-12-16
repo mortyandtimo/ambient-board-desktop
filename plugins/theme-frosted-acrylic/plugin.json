@@ -1,0 +1,10 @@
+{
+  "id": "theme-frosted-acrylic",
+  "name": "亚克力毛玻璃样式",
+  "version": "1.0.0",
+  "description": "将桌面卡片与浮层切换为半透明磨砂亚克力质感，配合画布透明模式透出系统壁纸效果极佳。",
+  "defaultEnabled": false,
+  "scopes": ["style:theme", "style:global", "shell:menu"],
+  "entry": "main.js",
+  "style": "style.css"
+}

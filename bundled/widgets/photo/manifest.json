@@ -1,0 +1,19 @@
+{
+  "id": "photo",
+  "name": "照片",
+  "version": "1.0.0",
+  "sdk": "1.0",
+  "description": "自由混搭桌面画框与拍立得照片组件",
+  "entry": "main.js",
+  "style": "style.css",
+  "defaultSkin": "framed",
+  "skins": [
+    { "id": "framed", "name": "无边画框" },
+    { "id": "polaroid", "name": "拍立得" }
+  ],
+  "defaultW": 260,
+  "defaultH": 220,
+  "minW": 150,
+  "minH": 130,
+  "capabilities": []
+}
