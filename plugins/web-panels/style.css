@@ -1,0 +1,11 @@
+.ap-setup,.ap-view { width:100%; height:100%; display:flex; flex-direction:column; padding:10px; gap:8px }
+.ap-setup { overflow:auto; padding:16px; gap:14px }
+.ap-setup header,.ap-view header { display:flex; align-items:center; gap:8px; flex-shrink:0; min-height:30px }
+.ap-setup header strong,.ap-view header strong { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.ap-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.ap-grid button { background:var(--card-chip); border-radius:7px; height:38px; font-weight:600 }
+.ap-grid button:hover { background:var(--blue-tint); color:var(--accent) }
+.ap-setup form { display:grid; gap:8px; margin-top:auto }
+.ap-view header button,.ap-view header a { display:grid; place-items:center; width:26px; height:26px; color:var(--fg-sec) }
+.ap-content { flex:1; display:grid; place-items:center; overflow:hidden; color:var(--fg-dim); background:var(--card-chip); border-radius:6px }
+.ap-content span { overflow-wrap:anywhere; text-align:center }

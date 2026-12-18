@@ -1,16 +1,13 @@
 /* Ambient Board — User-Subscribable RSS / Atom Feed Widget
- * Claims the sealed native feed fetcher once at boot (never re-exposed globally).
  * Zero hardcoded fake news: starts calm until the user configures a feed URL.
  */
-(function () {
+AmbientShell.definePlugin("feed-reader", (ctx) => {
   "use strict";
 
   const D = Desk;
   const FP = FeedParser;
   const { esc, icon } = D;
 
-  const nativeFetch =
-    typeof window.__ambientClaimFeedFetcher === "function" ? window.__ambientClaimFeedFetcher() : null;
 
   const runtime = new Map(); // surfaceId -> { loading, error, lastRotate }
   const ROTATE_MS = 6500;
@@ -41,19 +38,6 @@
     return runtime.get(id);
   }
 
-  async function fetchRawXml(url) {
-    if (nativeFetch) return nativeFetch(url);
-    // Browser / headless verification mode fallback (no native vault present).
-    try {
-      const resp = await fetch(url, { headers: { Accept: "application/rss+xml, application/atom+xml, text/xml" } });
-      if (!resp.ok) return { ok: false, status: resp.status, error: "HTTP " + resp.status };
-      const body = await resp.text();
-      return { ok: true, status: resp.status, body };
-    } catch (e) {
-      return { ok: false, error: e && e.message ? e.message : "网络请求失败" };
-    }
-  }
-
   async function refresh(s, manual = false) {
     if (!s || !s.state || !s.state.url) return;
     const rt = getRt(s.id);
@@ -63,7 +47,8 @@
     D.render(s);
 
     const url = s.state.url;
-    const raw = await fetchRawXml(url);
+    const raw = ctx.hasScope("net:http") ? await ctx.net.fetchText(url) : { ok: false, error: "未授予网络权限" };
+    if (ctx.signal.aborted) return;
     rt.loading = false;
 
     const live = D.surfaces.get(s.id);
@@ -329,5 +314,14 @@
 
   D.api.on("removed", ({ surfaceId }) => runtime.delete(surfaceId));
 
-  window.RssCard = { initialState, renderHtml, handleAction, openConfig, refresh, tick };
-})();
+  ctx.cards.registerLegacy({
+    types: { rss: ["RSS 订阅", "Rss", 336, 178, 248, 136, initialState] },
+    add(type, opts, state, id) {
+      return D.create({ title: "RSS 订阅", id, w: 336, h: 178, minW: 248, minH: 136,
+        source: "local", state: state || initialState(), pinned: true }, { ...opts, local: type });
+    },
+    render(s, el) { el.innerHTML = renderHtml(s); },
+    click(s, e) { const btn = e.target.closest("[data-do]"); if (btn) handleAction(s, btn.dataset.do); },
+    openConfig, tick,
+  });
+});

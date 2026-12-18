@@ -1,0 +1,16 @@
+{
+  "id": "web-panels",
+  "name": "AI 工作台",
+  "description": "在独立的原生网页视图中打开多个 AI 站点或自定义 HTTPS 页面。",
+  "version": "1.0.0",
+  "defaultEnabled": true,
+  "scopes": [
+    "view:web",
+    "runtime:connect",
+    "shell:menu",
+    "card:dom",
+    "style:global"
+  ],
+  "entry": "main.js",
+  "style": "style.css"
+}

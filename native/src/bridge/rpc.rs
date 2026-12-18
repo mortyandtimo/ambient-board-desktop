@@ -27,6 +27,7 @@ pub fn handle_web_message(core: &Rc<RefCell<AppCore>>, raw: &str) {
     let rid = msg.get_str("requestId").unwrap_or("").to_string();
 
     match mtype {
+        "sync_panel" => super::panels::update(core, &msg),
         "ready" => {
             let should_verify = {
                 let mut c = core.borrow_mut();
@@ -268,6 +269,7 @@ pub fn handle_web_message(core: &Rc<RefCell<AppCore>>, raw: &str) {
                 .unwrap_or_default();
             let mut c = core.borrow_mut();
             let ok = c.plugin_host.set_grants(pid, enabled, scopes);
+            if !c.plugin_host.has_active_scope(pid, "view:web") { c.webview.panels.close_owner(pid); }
             reply_rpc(&c.webview, &rid, ok, BTreeMap::new());
         }
         "plugin_install" => {
@@ -282,7 +284,7 @@ pub fn handle_web_message(core: &Rc<RefCell<AppCore>>, raw: &str) {
                 .map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect())
                 .unwrap_or_default();
             let mut c = core.borrow_mut();
-            match c.plugin_host.install_user_plugin(id, name, desc, scopes, js, css) {
+            match c.plugin_host.install_user_plugin(id, name, desc, scopes, msg.get("requires"), js, css) {
                 Ok(plugin_val) => {
                     let mut extra = BTreeMap::new();
                     extra.insert("plugin".to_string(), plugin_val);
@@ -299,6 +301,7 @@ pub fn handle_web_message(core: &Rc<RefCell<AppCore>>, raw: &str) {
             let pid = msg.get_str("pluginId").unwrap_or("");
             let mut c = core.borrow_mut();
             let ok = c.plugin_host.uninstall_user_plugin(pid);
+            if ok { c.webview.panels.close_owner(pid); }
             reply_rpc(&c.webview, &rid, ok, BTreeMap::new());
         }
         "plugin_reload_all" => {

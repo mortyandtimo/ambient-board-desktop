@@ -244,6 +244,7 @@
     const rec = mounted.get(surfaceId);
     if (!rec) return;
     mounted.delete(surfaceId);
+    rec.lifetime.abort();
     try {
       if (rec.handle && typeof rec.handle.unmount === "function") rec.handle.unmount();
       else if (typeof rec.handle === "function") rec.handle();
@@ -301,7 +302,10 @@
     surface.state = { ...getInstanceData(surface.id) };
 
     bodyEl.innerHTML = "";
+    const lifetime = new AbortController();
     const ctx = {
+      ...AmbientExtensions.connect("widget:" + pkg.id, lifetime.signal, () => true, surface.id),
+      signal: lifetime.signal,
       apiVersion: "1.0",
       instanceId: surface.id,
       packageId: pkg.id,
@@ -341,8 +345,9 @@
 
     try {
       const handle = pkg.def.mount(bodyEl, ctx);
-      mounted.set(surface.id, { pkgId: pkg.id, skin: skinId, handle, ctx });
+      mounted.set(surface.id, { pkgId: pkg.id, skin: skinId, handle, ctx, lifetime });
     } catch (err) {
+      lifetime.abort();
       renderErrorCard(surface, pkg, bodyEl, String(err));
     }
   }

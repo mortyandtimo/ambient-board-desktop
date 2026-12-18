@@ -18,13 +18,20 @@
 
   function buildList(container, items) {
     container.replaceChildren();
-    for (const entry of items) {
+    for (let entry of items) {
       if (!entry) {
         container.append(document.createElement("hr"));
         continue;
       }
       const btn = document.createElement("button");
       btn.type = "button";
+      if (entry.submenu) {
+        btn.title = entry.label;
+        entry = { ...entry, hint: "›", run: () => popup(
+          menuEl.offsetLeft, menuEl.offsetTop,
+          [{ icon: "ChevronLeft", label: "返回", run: () => popup(menuEl.offsetLeft, menuEl.offsetTop, items) }, null,
+           ...entry.submenu.filter((item) => !item || item.label)]) };
+      }
       if (entry.danger) btn.className = "danger";
       if (entry.disabled) {
         btn.disabled = true;
@@ -62,9 +69,12 @@
           if (c) D.element(c)?.querySelector("textarea")?.focus();
         },
       },
-      { icon: "Grid2x2", label: "整理桌面", run: D.arrange },
     ];
 
+    const note = window.AmbientSDK?.v1.getPackage("note");
+    if (note ? !note.enabled : !LocalCards.types.note) items.pop();
+    const extras = window.AmbientShell?.getDesktopMenuItems(point) || [];
+    if (extras.length) items.push(null, ...extras);
     if (window.BoardHistory && (BoardHistory.canUndo() || BoardHistory.canRedo())) {
       items.push(null);
       if (BoardHistory.canUndo()) {
@@ -77,7 +87,7 @@
 
     items.push(
       null,
-      { icon: "Keyboard", label: "快捷键…", hint: InputBindings.get().shortcutShortcuts || "Alt+K", run: () => window.ShortcutsWindow && ShortcutsWindow.open() },
+      ...(window.ShortcutsWindow ? [{ icon: "Keyboard", label: "快捷键…", hint: InputBindings.get().shortcutShortcuts || "Alt+K", run: () => window.ShortcutsWindow && ShortcutsWindow.open() }] : []),
       { icon: "SlidersHorizontal", label: "设置", hint: InputBindings.get().shortcutSettings || "Ctrl+,", run: () => SettingsPanel.open("window") },
     );
     popup(x, y, items);
@@ -109,6 +119,8 @@
       { icon: "Copy", label: "复制", run: () => BoardControls.duplicateCardWithUndo(s) },
     ];
 
+    const extras = window.AmbientShell?.getCardMenuItems(s) || [];
+    if (extras.length) items.push(null, ...extras);
     if (s.packageId && window.WidgetStudio) {
       items.push({ icon: "Sparkles", label: "复制为我的组件…", run: () => WidgetStudio.openClone(s.packageId) });
     }

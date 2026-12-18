@@ -16,6 +16,9 @@
     typeof window.__ambientClaimPluginBridge === "function" ? window.__ambientClaimPluginBridge() : null;
 
   const ALL_SCOPES = [
+    ["runtime:connect", "插件通信", "订阅已公开事件、执行公开命令和使用扩展服务"],
+    ["shell:overlay", "画布浮层", "在主画布上创建临时浮层及模态工具"],
+    ["view:web", "独立网页视图", "在桌面卡片中加载 HTTPS 网页"],
     ["card:dom", "自定义卡片", "渲染任意 HTML/CSS/Canvas 卡片内容"],
     ["style:theme", "主题变量", "修改画布与卡片 CSS 变量（圆角/配色等）"],
     ["style:global", "任意全局样式", "注入与覆盖画布及卡片任意 CSS 样式"],
@@ -80,13 +83,16 @@
   }
 
   function requireScope(rec, scope) {
-    if (!rec.activeScopes.has(scope)) {
+    if (!rec.live || !rec.activeScopes.has(scope)) {
       throw new Error("插件 " + rec.meta.id + " 缺少权限范围：" + scope);
     }
   }
 
   function teardownPlugin(rec) {
     const id = rec.meta.id;
+    rec.live = false;
+    rec.controller?.abort();
+    rec.activeScopes.clear();
     while (rec.disposers.length) {
       const fn = rec.disposers.pop();
       try {
@@ -126,8 +132,29 @@
       tokenUndo.clear();
     });
 
+    const signal = rec.controller.signal;
     const ctx = {
-      id,
+      id, signal,
+      ...AmbientExtensions.connect(id, signal, () => rec.activeScopes.has("runtime:connect")),
+      overlays: {
+        create(className, modal = false) {
+          requireScope(rec, "shell:overlay");
+          const root = document.createElement(modal ? "dialog" : "div");
+          root.className = className;
+          root.dataset.overlayOwner = id;
+          document.body.append(root);
+          const dispose = () => root.remove();
+          signal.addEventListener("abort", dispose, { once: true });
+          if (modal) {
+            root.addEventListener("close", () => {
+              signal.removeEventListener("abort", dispose);
+              dispose();
+            }, { once: true });
+            root.showModal();
+          }
+          return root;
+        },
+      },
       hasScope: (s) => rec.activeScopes.has(s),
       scopes: () => [...rec.activeScopes],
       toast: (msg) => D.toast(String(msg || "")),
@@ -180,6 +207,10 @@
         },
       },
       cards: {
+        registerLegacy(provider) {
+          requireScope(rec, "card:dom");
+          rec.disposers.push(LocalCards.register(provider));
+        },
         define(typeId, def) {
           requireScope(rec, "card:dom");
           const cleanType = String(typeId || "").trim();
@@ -280,7 +311,8 @@
           const all = await this.loadAll();
           all[key] = value;
           if (nativeBridge) {
-            await nativeBridge.pluginStorageSet(id, JSON.stringify(all));
+            const result = await nativeBridge.pluginStorageSet(id, JSON.stringify(all));
+            if (!result?.ok) throw Error("插件配置保存失败：" + id);
           } else {
             saveWebJson("ambient.v3.pstore." + id, all);
           }
@@ -306,7 +338,9 @@
   }
 
   function activatePlugin(rec) {
-    teardownPlugin(rec);
+    rec.controller = new AbortController();
+    rec.live = true;
+    rec.meta.status = "active";
     rec.activeScopes = new Set(
       (rec.meta.grantedScopes || []).filter((s) => VALID_SCOPE_SET.has(s)),
     );
@@ -324,16 +358,19 @@
     if (!rec.factory && rec.meta.jsCode) {
       rec.factory = compileFactory(rec.meta.id, rec.meta.jsCode);
     }
-    if (typeof rec.factory === "function") {
-      try {
-        const ctx = buildContext(rec);
-        const maybeCleanup = rec.factory(ctx);
-        if (typeof maybeCleanup === "function") rec.disposers.push(maybeCleanup);
-      } catch (err) {
-        console.error("[AmbientShell] setup error in plugin", rec.meta.id, err);
-      }
+    try {
+      if (typeof rec.factory !== "function") throw Error("插件没有有效入口");
+      const ctx = buildContext(rec);
+      const maybeCleanup = rec.factory(ctx);
+      if (typeof maybeCleanup === "function") rec.disposers.push(maybeCleanup);
+    } catch (err) {
+      teardownPlugin(rec);
+      rec.meta.status = "error";
+      console.error("[AmbientShell] setup error in plugin", rec.meta.id, err);
     }
   }
+
+  const reconcile = (id) => AmbientExtensions.reconcile(records, activatePlugin, teardownPlugin, id);
 
   function registerRecord(meta) {
     const clean = {
@@ -343,6 +380,7 @@
       description: String(meta.description || ""),
       source: meta.source || "bundled",
       enabled: !!meta.enabled,
+      requires: meta.requires && typeof meta.requires === "object" ? { ...meta.requires } : {},
       declaredScopes: Array.isArray(meta.declaredScopes) ? [...meta.declaredScopes] : [],
       grantedScopes: Array.isArray(meta.grantedScopes) ? [...meta.grantedScopes] : [],
       jsCode: String(meta.jsCode || ""),
@@ -352,13 +390,13 @@
     if (prev) teardownPlugin(prev);
     const rec = {
       meta: clean,
-      factory: compileFactory(clean.id, clean.jsCode),
+      factory: null, rank: 0, live: false,
       disposers: [],
       activeScopes: new Set(),
       storageCache: null,
     };
     records.set(clean.id, rec);
-    if (clean.enabled) activatePlugin(rec);
+    reconcile(clean.id);
     return rec;
   }
 
@@ -370,7 +408,6 @@
     );
     rec.meta.enabled = !!enabled;
     rec.meta.grantedScopes = cleanScopes;
-    activatePlugin(rec);
     if (nativeBridge) {
       nativeBridge.pluginSetGrants(id, rec.meta.enabled, cleanScopes);
     } else {
@@ -378,6 +415,7 @@
       saved[id] = { enabled: rec.meta.enabled, grantedScopes: cleanScopes };
       saveWebJson(WEB_GRANTS_KEY, saved);
     }
+    reconcile(id);
     return true;
   }
 
@@ -392,6 +430,7 @@
       name: String(spec.name || id).trim(),
       description: String(spec.description || "").trim(),
       scopes,
+      requires: spec.requires || {},
       jsCode: String(spec.jsCode || ""),
       cssCode: String(spec.cssCode || ""),
     };
@@ -421,6 +460,7 @@
     if (!rec || rec.meta.source !== "user") return false;
     teardownPlugin(rec);
     records.delete(id);
+    reconcile(id);
     if (nativeBridge) {
       await nativeBridge.pluginUninstall(id);
     } else {
@@ -441,8 +481,11 @@
   }
 
   function renderPluginCard(s, bodyEl) {
-    unmountCard(s.id);
+    const current = mountedCards.get(s.id);
     const entry = cardDefs.get(s.pluginCard);
+    if (current && entry?.def.preserveView && current.fullKey === entry.fullKey &&
+        current.state === s.state && current.body === bodyEl) return;
+    unmountCard(s.id);
     if (!entry) {
       bodyEl.innerHTML =
         '<div class="plugin-dormant"><strong>' +
@@ -451,7 +494,16 @@
       return;
     }
     bodyEl.innerHTML = "";
+    const lifetime = new AbortController();
     const cardCtx = {
+      signal: lifetime.signal,
+      mountWebView(el, url, onError) {
+        const rec = records.get(entry.pluginId);
+        requireScope(rec, "view:web");
+        if (!bodyEl.contains(el)) throw Error("网页视图必须在当前卡片内");
+        return AmbientWebPanels.mount(nativeBridge, entry.pluginId, el, url, lifetime.signal, onError);
+      },
+      ...AmbientExtensions.connect(entry.pluginId, lifetime.signal, () => records.get(entry.pluginId)?.activeScopes.has("runtime:connect"), s.id),
       surface: s,
       getState: () => s.state || {},
       setState: (patch) => {
@@ -474,8 +526,9 @@
     };
     try {
       const cleanup = entry.def.mount(bodyEl, cardCtx);
-      mountedCards.set(s.id, { fullKey: entry.fullKey, cleanup });
+      mountedCards.set(s.id, { fullKey: entry.fullKey, body: bodyEl, state: s.state, cleanup: () => { lifetime.abort(); if (typeof cleanup === "function") cleanup(); } });
     } catch (err) {
+      lifetime.abort();
       bodyEl.innerHTML = '<div class="plugin-dormant"><strong>插件卡片渲染出错</strong><small>' + D.esc(String(err)) + "</small></div>";
     }
   }
@@ -576,6 +629,7 @@
               description: m.description || "",
               source: "bundled",
               enabled: g ? !!g.enabled : !!m.defaultEnabled,
+              requires: m.requires,
               declaredScopes: m.scopes || [],
               grantedScopes: g ? g.grantedScopes : m.scopes || [],
               jsCode,
@@ -601,10 +655,13 @@
   const publicApi = {
     ALL_SCOPES,
     definePlugin,
+    statusLabel: (p) => ({ error: "加载失败", blocked: "等待依赖", disabled: "已停用", active: "已启用" })[p.status] || "未加载",
     listPlugins: () => [...records.values()].map((r) => ({ ...r.meta, grantedScopes: [...r.meta.grantedScopes] })),
     setPluginGrants,
     installPlugin,
     uninstallPlugin,
+    unmountCard,
+    hasCard: (key) => cardDefs.has(key),
     getCardDefs: () => [...cardDefs.values()],
     renderPluginCard,
     unmountCard,

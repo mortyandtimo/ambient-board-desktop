@@ -2,9 +2,10 @@
  * Lets users clone bundled or custom widgets without copying native permissions or personal data,
  * tweak skin/template/CSS with isolated real-time preview, roll back errors, and place on desktop.
  */
-(function () {
+AmbientShell.definePlugin("widget-studio", (ctx) => {
   "use strict";
 
+  if (!ctx.hasScope("shell:settings")) return;
   const D = Desk;
   const P = Plane;
   const SDK = AmbientSDK.v1;
@@ -218,8 +219,8 @@
         document.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerup", onUp);
       };
-      document.addEventListener("pointermove", onMove);
-      document.addEventListener("pointerup", onUp);
+      document.addEventListener("pointermove", onMove, { signal: ctx.signal });
+      document.addEventListener("pointerup", onUp, { signal: ctx.signal });
     });
 
     winEl.querySelector("#ws-close").onclick = close;
@@ -318,10 +319,15 @@
     if (window.WindowStack) WindowStack.notifyClosed(winEl);
   }
 
-  window.WidgetStudio = {
+  const provider = {
     openClone,
     openEdit,
     close,
     isOpen: () => !!(winEl && !winEl.hidden),
   };
-})();
+  ctx.services.provide("shell.widget-studio", provider);
+  ctx.onCleanup(() => {
+    close();
+    winEl?.remove();
+  });
+});

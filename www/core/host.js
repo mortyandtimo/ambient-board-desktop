@@ -9,7 +9,7 @@
       : null;
   const appInfo = vault ? vault.getAppInfo() : { desktop: false, version: "0.1.0", sdkVersion: "1.0", engine: "web", backdropSupported: false };
 
-  // One-time sealed handoffs strictly to RssCard, PluginRuntime & AmbientSDK at boot.
+  // One-time sealed handoffs strictly to PluginRuntime & AmbientSDK at boot.
   function sealOnce(name, factory) {
     let claimed = false;
     Object.defineProperty(window, name, {
@@ -25,11 +25,8 @@
   }
   const pickVault = (keys) =>
     vault ? Object.freeze(Object.fromEntries(keys.map((k) => [k, (...a) => vault[k](...a)]))) : null;
-  sealOnce("__ambientClaimFeedFetcher", () =>
-    vault && typeof vault.fetchFeed === "function" ? (url) => vault.fetchFeed(url) : null,
-  );
   sealOnce("__ambientClaimPluginBridge", () =>
-    pickVault(["loadInitialPlugins", "pluginHttpGet", "pluginStorageGet", "pluginStorageSet", "pluginSetGrants", "pluginInstall", "pluginUninstall", "pluginReloadAll"]),
+    pickVault(["syncPanel", "onPanelError", "loadInitialPlugins", "pluginHttpGet", "pluginStorageGet", "pluginStorageSet", "pluginSetGrants", "pluginInstall", "pluginUninstall", "pluginReloadAll"]),
   );
   sealOnce("__ambientClaimWidgetBridge", () =>
     pickVault(["loadSeparatedState", "loadInitialWidgets", "saveInstanceData", "widgetSaveUser", "widgetRollbackUser", "widgetSetEnabled", "widgetUninstallUser", "widgetReloadAll", "widgetHttpGet"]),
@@ -240,8 +237,13 @@
   function render(s) {
     const el = element(s);
     if (!el) return;
+    const dormant = (s.pluginCard && !window.AmbientShell?.hasCard(s.pluginCard)) ||
+      (s.packageId && window.AmbientSDK?.v1.getPackage(s.packageId)?.enabled === false) ||
+      (s.local && !LocalCards.types[s.local]);
+    el.hidden = !!dormant;
     const body = el.querySelector(".surface-body") || el.firstElementChild;
     el.setAttribute("aria-label", s.title);
+    if (s.pluginCard && s.capsule) window.AmbientShell?.unmountCard(s.id);
     if (s.packageId && s.capsule && window.AmbientSDK) AmbientSDK.v1.unmountSurface(s.id);
     if (s.packageId && !s.capsule && window.AmbientSDK) AmbientSDK.v1.mountSurface(s, body);
     else if (s.local && !s.capsule) LocalCards.render(s, body);
@@ -380,6 +382,7 @@
       if (!opts.automatic) manual();
       emit("created", { surfaceId: s.id, surface: snapshot(s) });
     }
+    emit("mounted", { surfaceId: s.id, local: s.local });
     return s.id;
   }
   function update(id, patch) {
@@ -533,62 +536,9 @@
     return true;
   }
   function arrange() {
-    const before = window.BoardHistory ? BoardHistory.capture() : null;
-    const list = all();
-    const gap = prefs.gap;
-    const max = Math.max(300, (innerWidth - 50) / P.scale());
-    const seenGroups = new Set();
-    const fixed = [];
-    const movableUnits = [];
-    let pinnedGroupCount = 0;
-
-    for (const s of list) {
-      if (s.groupId) {
-        if (seenGroups.has(s.groupId)) continue;
-        seenGroups.add(s.groupId);
-        const members = list.filter((c) => c.groupId === s.groupId);
-        if (members.some((m) => m.locked)) {
-          pinnedGroupCount++;
-          fixed.push(...members);
-        } else {
-          movableUnits.push(P.packGroup(members, list, gap, max));
-        }
-      } else if (s.locked) {
-        fixed.push(s);
-      } else {
-        movableUnits.push({ members: [{ card: s, ox: 0, oy: 0 }], w: s.w, h: s.h });
-      }
-    }
-
-    const start = P.point(innerWidth / 2, innerHeight / 2);
-    const maxUnitW = movableUnits.length ? Math.max(...movableUnits.map((u) => u.w)) : 300;
-    const width = Math.max(
-      maxUnitW,
-      Math.min(max, Math.sqrt(list.reduce((sum, s) => sum + s.w * s.h, 0) * 2)),
-    );
-    const rowLeft = start.x - width / 2;
-    let x = rowLeft, y = start.y - 220, height = 0;
-    for (const u of movableUnits) {
-      if (x > rowLeft + 0.5 && x + u.w > rowLeft + width + 0.5) {
-        x = rowLeft;
-        y += height + gap;
-        height = 0;
-      }
-      const box = { x, y, w: u.w, h: u.h };
-      P.place(box, fixed, gap);
-      for (const m of u.members) {
-        m.card.x = Math.round((box.x + m.ox) * 10) / 10;
-        m.card.y = Math.round((box.y + m.oy) * 10) / 10;
-        paint(m.card);
-      }
-      fixed.push(box);
-      x += u.w + gap;
-      height = Math.max(height, u.h);
-    }
-    P.fit(list);
-    manual();
-    if (pinnedGroupCount > 0) toast("含锁定成员的编组已保持原位");
-    if (before) BoardHistory.commit(before, "自动排列");
+    const layout = window.AmbientExtensions.resolve("desktop.layout");
+    if (layout) layout.arrange();
+    else toast("未启用排列插件");
   }
 
   function applyLayoutPatch(id, patch) {
@@ -623,6 +573,8 @@
         surfaces.delete(id);
         nodes.delete(id);
         if (el) el.remove();
+        if (old?.pluginCard) window.AmbientShell?.unmountCard(id);
+        if (old) emit("removed", { surfaceId: id, surface: snapshot(old) });
       }
     }
     for (const spec of snap.cards) {
@@ -722,6 +674,7 @@
       if (typeof vault.onOpenShortcuts === "function") {
         vault.onOpenShortcuts(() => {
           if (window.ShortcutsWindow) ShortcutsWindow.open();
+          else toast("未启用快捷键编辑器");
         });
       }
       vault.notifyReady();

@@ -1,5 +1,6 @@
 AmbientSDK.v1.defineWidget("note", {
   mount(el, ctx) {
+    const changed = ctx.events?.declare("edited", { label: "便签已编辑" });
     const render = () => {
       const cfg = ctx.getConfig();
       const data = ctx.data.get();
@@ -36,6 +37,7 @@ AmbientSDK.v1.defineWidget("note", {
         const val = ta.value;
         const now = Date.now();
         ctx.data.set({ value: val, updated: now });
+        changed?.();
         const ch = el.querySelector(".pkg-note-chars");
         const tm = el.querySelector(".pkg-note-time");
         if (ch) ch.textContent = val.replace(/\s+/g, "").length + " 字";

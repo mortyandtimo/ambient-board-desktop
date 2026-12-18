@@ -5,6 +5,9 @@ use std::fs;
 use std::path::Path;
 
 pub const VALID_SCOPES: &[&str] = &[
+    "runtime:connect",
+    "shell:overlay",
+    "view:web",
     "card:dom",
     "style:theme",
     "style:global",
@@ -31,6 +34,7 @@ pub struct DiscoveredPlugin {
     pub enabled: bool,
     pub declared_scopes: Vec<String>,
     pub granted_scopes: Vec<String>,
+    pub requires: JsonVal,
     pub js_code: String,
     pub css_code: String,
 }
@@ -189,6 +193,7 @@ impl PluginHost {
                     enabled,
                     declared_scopes,
                     granted_scopes,
+                    requires: m.get("requires").cloned().unwrap_or(JsonVal::Null),
                     js_code,
                     css_code,
                 },
@@ -201,9 +206,6 @@ impl PluginHost {
     }
 
     pub fn has_active_scope(&self, plugin_id: &str, scope: &str) -> bool {
-        if plugin_id == "__core_rss" && scope == "net:http" {
-            return true;
-        }
         match self.plugins.get(plugin_id) {
             Some(p) => p.enabled && p.granted_scopes.iter().any(|s| s == scope),
             None => false,
@@ -234,6 +236,7 @@ impl PluginHost {
         name: &str,
         description: &str,
         scopes: Vec<String>,
+        requires: Option<&JsonVal>,
         js_code: &str,
         css_code: &str,
     ) -> Result<JsonVal, String> {
@@ -255,6 +258,9 @@ impl PluginHost {
             "scopes".to_string(),
             JsonVal::Arr(clean_scopes.iter().cloned().map(JsonVal::Str).collect()),
         );
+        if let Some(JsonVal::Obj(deps)) = requires {
+            manifest.insert("requires".into(), JsonVal::Obj(deps.clone()));
+        }
         manifest.insert("entry".to_string(), JsonVal::Str("main.js".to_string()));
         manifest.insert("style".to_string(), JsonVal::Str("style.css".to_string()));
 
@@ -337,6 +343,7 @@ impl PluginHost {
             "grantedScopes".to_string(),
             JsonVal::Arr(p.granted_scopes.iter().cloned().map(JsonVal::Str).collect()),
         );
+        obj.insert("requires".into(), p.requires.clone());
         obj.insert("jsCode".to_string(), JsonVal::Str(p.js_code.clone()));
         obj.insert("cssCode".to_string(), JsonVal::Str(p.css_code.clone()));
         JsonVal::Obj(obj)

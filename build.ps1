@@ -34,9 +34,13 @@ if (Test-Path (Join-Path $Root "bundled")) {
 }
 Copy-Item (Join-Path $Root "third_party\webview2\sdk\LICENSE.txt") (Join-Path $DistDir "WebView2-LICENSE.txt") -Force
 
+Copy-Item (Join-Path $Root "scripts\Try-Isolated.cmd") $DistDir
+Copy-Item (Join-Path $Root "docs\plugin-runtime.md") $DistDir
+
 $PortableReadme = @"
 我的桌面 · Ambient Board v$Version (Rust 原生壳 · 局部点击穿透保层 + 可客制化插件设置)
 ==========================================================================
+试用可运行 Try-Isolated.cmd。AI 面板、接线台及扩展接口详见 plugin-runtime.md。
 1. 双击 AmbientBoard.exe 默认以「动态桌面层」启动：严格避让 Windows 系统任务栏（兼容自动隐藏任务栏，并为后续自定义任务栏保留停靠槽位），切到其他软件自动退到其下方，按 Win+D 显示桌面时保留可见；在【设置 → 窗口与显示】切换「在任务栏显示图标」通过 Win32 ITaskbarList 实时同步，不隐藏窗口也不丢失焦点。
 2. 局部点击穿透与穿透保层：开启「点击穿透」后，画布与桌面组件鼠标穿透至下层软件，但设置、快捷键、组件设置、自制工坊与弹窗等管理窗口不会穿透，仍可直接拖拽和操作；穿透点击后方应用时，该后方应用获得焦点与输入且不改变相对层级，只有新的焦点软件（新开窗口、任务栏/Alt+Tab 切换或上方窗口移入）移到本层上方时才会覆盖本层。
 3. 统一显隐与独立快捷键：同一个快捷键（默认 F7，可在桌面右键 →「快捷键…」自行录制）控制显示与隐藏——当桌面已隐藏或被其他窗口遮挡未在顶端时，按下立即浮出最前且不锁死置顶（点击任何其他软件自然退到下一层）；当已处于最前显示时，再次按下立即隐藏。

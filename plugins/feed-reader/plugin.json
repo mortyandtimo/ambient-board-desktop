@@ -1,0 +1,12 @@
+{
+  "id": "feed-reader",
+  "name": "RSS 订阅",
+  "description": "订阅 RSS 和 Atom 信息源。",
+  "version": "1.0.0",
+  "defaultEnabled": true,
+  "scopes": [
+    "card:dom",
+    "net:http"
+  ],
+  "entry": "main.js"
+}

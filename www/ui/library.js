@@ -206,7 +206,7 @@
           activeTab === "plugins" || activeTab === "widgets"
             ? []
             : CATALOG.filter((item) => {
-                if (sdkIds.has(item.id)) return false;
+                if (sdkIds.has(item.id) || !LocalCards.types[item.id]) return false;
                 if (activeTab !== "all" && item.cat !== activeTab) return false;
                 if (!q) return true;
                 const title = (LocalCards.types[item.id]?.[0] || item.id).toLowerCase();

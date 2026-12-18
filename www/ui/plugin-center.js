@@ -108,7 +108,7 @@
                   forkBtn +
                   delBtn +
                   '<label class="pc-switch"><span>' +
-                  (p.enabled ? "已启用" : "已停用") +
+                  AmbientShell.statusLabel(p) +
                   '</span><input type="checkbox" class="sw-toggle" data-pc-toggle="' +
                   esc(p.id) +
                   '"' +

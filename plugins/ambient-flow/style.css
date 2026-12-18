@@ -1,0 +1,33 @@
+.af-editor {
+  width:min(750px,96vw); max-width:96vw; padding:16px; border-radius:8px;
+  background:var(--paper); font-size:13px; max-height:94vh; overflow:auto;
+}
+.af-editor header,.af-row,.af-node,.af-labels { display:flex; align-items:center; gap:8px }
+.af-editor header strong { font-size:17px }
+.af-editor header small { flex:1; color:var(--fg-sec) }
+.af-labels { justify-content:space-between; margin:16px 0 8px; color:var(--fg-sec) }
+.af-scroll { max-height:min(54vh,580px); overflow-anchor:none; overflow:auto; scrollbar-gutter:stable }
+.af-patch { display:grid; grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr); position:relative }
+.af-lines { height:100%; position:absolute; inset:0 41%; width:18%; stroke:var(--ok); stroke-width:2; fill:none; pointer-events:none }
+.af-patch>div:last-child { grid-column:3 }
+.af-patch button {
+  display:block; text-align:left; width:100%; height:54px; padding:6px 16px; margin:4px 0;
+  background:var(--card-chip); position:relative; border-radius:7px; border:1px solid transparent;
+}
+.af-patch button:after {
+  content:""; position:absolute; right:0; top:calc(50% - 4px); background:var(--ok);
+  width:8px; height:8px; border-radius:50%;
+}
+.af-patch [data-to]:after { left:0; background:var(--accent) }
+.af-patch button[aria-pressed=true],.af-patch button:hover:enabled { border-color:var(--accent); background:var(--blue-tint) }
+.af-patch strong,.af-patch small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.af-patch small { color:var(--fg-sec); margin-top:3px; font-size:11px }
+.af-editor button:disabled { opacity:.55; cursor:default }
+.af-editor footer { border-top:1px solid var(--edge); padding:12px 0 6px; margin-top:12px; font-weight:600 }
+.af-list { max-height:21vh; overflow:auto; color:var(--fg-sec) }
+.af-row { min-height:40px; flex-wrap:wrap; gap:4px }
+.af-row input[type=number] { width:78px; padding:4px 6px!important }
+.af-row span { flex:1; overflow-wrap:anywhere }
+.af-node { width:100%; height:100%; justify-content:center; flex-wrap:wrap; padding:12px }
+.af-node b { font-size:26px; font-variant-numeric:tabular-nums; color:var(--accent) }
+.af-node button { display:flex; align-items:center; gap:6px }

@@ -1,0 +1,17 @@
+{
+  "id": "ambient-flow",
+  "name": "Ambient Flow · 接线台",
+  "description": "连接桌面事件与命令，支持多路输出、延迟、暂停和单线测试。",
+  "version": "1.0.0",
+  "defaultEnabled": true,
+  "scopes": [
+    "runtime:connect",
+    "shell:overlay",
+    "card:dom",
+    "storage:kv",
+    "shell:menu",
+    "style:global"
+  ],
+  "entry": "main.js",
+  "style": "style.css"
+}

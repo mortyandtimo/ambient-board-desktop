@@ -1,0 +1,12 @@
+{
+  "id": "widget-studio",
+  "name": "组件工坊",
+  "description": "复制、预览和编辑自制组件。",
+  "version": "1.0.0",
+  "defaultEnabled": true,
+  "scopes": [
+    "runtime:connect",
+    "shell:settings"
+  ],
+  "entry": "main.js"
+}

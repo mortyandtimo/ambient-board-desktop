@@ -1,0 +1,13 @@
+{
+  "id": "desktop-essentials",
+  "name": "桌面基础套件",
+  "description": "默认桌面、待办与日历、专注、快捷访问、状态及开关。",
+  "version": "1.0.0",
+  "defaultEnabled": true,
+  "scopes": [
+    "card:dom",
+    "board:cards",
+    "runtime:connect"
+  ],
+  "entry": "main.js"
+}

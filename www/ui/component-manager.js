@@ -65,7 +65,7 @@
 
     const localCatalog = (window.WidgetLibrary && WidgetLibrary.CATALOG) || [];
     for (const item of localCatalog) {
-      if (sdkIds.has(item.id)) continue;
+      if (sdkIds.has(item.id) || !LocalCards.types[item.id]) continue;
       const title = (window.LocalCards && LocalCards.types[item.id] && LocalCards.types[item.id][0]) || item.id;
       const insts = cards.filter((s) => !s.packageId && s.local === item.id);
       list.push({
@@ -249,7 +249,7 @@
       '</div><div class="cm-d-titles"><h4>' + esc(p.name) + '<span class="cm-badge">' + (p.source === "user" ? "用户插件" : "内置插件") +
       "</span>" + (isSettingsPlug ? '<span class="cm-badge on">' + (isActiveSettings ? "当前设置面板" : "设置面板") + "</span>" : "") +
       "</h4><code>" + esc(p.id) + " · v" + esc(p.version || "1.0.0") + "</code></div></div>" +
-      '<label class="pc-switch"><span>' + (p.enabled ? "已启用" : "已停用") + '</span><input type="checkbox" class="sw-toggle" data-sw-ptog="' + esc(p.id) + '"' + (p.enabled ? " checked" : "") + "></label></div>" +
+      '<label class="pc-switch"><span>' + AmbientShell.statusLabel(p) + '</span><input type="checkbox" class="sw-toggle" data-sw-ptog="' + esc(p.id) + '"' + (p.enabled ? " checked" : "") + "></label></div>" +
       '<p class="cm-d-desc">' + esc(p.description || "无简介") + "</p>" +
       (plugActs ? '<div class="cm-d-actions">' + plugActs + "</div>" : "") +
       '<div class="cm-sec"><div class="cm-sec-h"><span>权限授权</span><span>即时生效</span></div>' +

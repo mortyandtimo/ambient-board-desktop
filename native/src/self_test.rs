@@ -89,6 +89,14 @@ pub fn run_verify_helper_window(out_path: &str) {
 
 pub fn verify_script_for_phase(phase: &str) -> String {
     match phase {
+        "panels" => r#"(function(){
+  const ids = ["https://example.org/", "https://example.com/"].map(url => {
+    const id = AmbientShell.addPluginCard("web-panels:panel");
+    Desk.api.update(id, { state: { url } });
+    return id;
+  });
+  return { phase: "panels", ok: ids.every(Boolean) && document.querySelectorAll(".ap-view").length === 2 };
+})()"#.to_string(),
         "phase1" => r##"(function(){
   const res = { phase: "phase1", ok: false, errors: [] };
   try {
@@ -537,8 +545,9 @@ pub fn finalize_verify_report(c: &mut AppCore) {
     };
 
     let report = format!(
-        "{{\"engine\":\"rust\",\"webview\":{},\"frameless\":{},\"transparentController2\":{},\"trayActive\":{},\"pluginCount\":{},\"widgetCount\":{},\"ssrfSelfCheck\":{},\"rustScopeGateOk\":{},\"settingsPluginOk\":{},\"userWidgetNetDenied\":{},\"userWidgetSaved\":{},\"hotkeyToggleCount\":{},\"defaultLayerDynamic\":{},\"desktopIconViewFound\":{},\"aboveDesktopShell\":{},\"dynamicShowNotTopmost\":{},\"winDMinimizeBlocked\":{},\"win32ClickThroughToggleOk\":{},\"selectiveClickThroughOk\":{},\"passthroughZOrderOk\":{},\"win32TaskbarToggleOk\":{},\"workareaExcludesTaskbarOk\":{},\"customHotkeyParseOk\":{},\"bootNotTopmost\":{},\"bootNoFocusSteal\":{},\"trayShowNotTopmost\":{},\"hotkeyUnifiedToggleOk\":{},\"hotkeyNoTopmostLockOk\":{},\"trayDebounceOk\":{},\"topmostClearedOk\":{},\"tempPeekRestoredOk\":{},\"finalWin32Topmost\":{},\"boardStateExists\":{},\"shellConfigExists\":{},\"settingsFileExists\":{},\"defaultBoardExists\":{},\"noteDataExists\":{},\"legacyBackupExists\":{},\"winW\":{},\"winH\":{}}}\n",
+        "{{\"engine\":\"rust\",\"webview\":{},\"readyPanels\":{},\"frameless\":{},\"transparentController2\":{},\"trayActive\":{},\"pluginCount\":{},\"widgetCount\":{},\"ssrfSelfCheck\":{},\"rustScopeGateOk\":{},\"settingsPluginOk\":{},\"userWidgetNetDenied\":{},\"userWidgetSaved\":{},\"hotkeyToggleCount\":{},\"defaultLayerDynamic\":{},\"desktopIconViewFound\":{},\"aboveDesktopShell\":{},\"dynamicShowNotTopmost\":{},\"winDMinimizeBlocked\":{},\"win32ClickThroughToggleOk\":{},\"selectiveClickThroughOk\":{},\"passthroughZOrderOk\":{},\"win32TaskbarToggleOk\":{},\"workareaExcludesTaskbarOk\":{},\"customHotkeyParseOk\":{},\"bootNotTopmost\":{},\"bootNoFocusSteal\":{},\"trayShowNotTopmost\":{},\"hotkeyUnifiedToggleOk\":{},\"hotkeyNoTopmostLockOk\":{},\"trayDebounceOk\":{},\"topmostClearedOk\":{},\"tempPeekRestoredOk\":{},\"finalWin32Topmost\":{},\"boardStateExists\":{},\"shellConfigExists\":{},\"settingsFileExists\":{},\"defaultBoardExists\":{},\"noteDataExists\":{},\"legacyBackupExists\":{},\"winW\":{},\"winH\":{}}}\n",
         payload,
+        c.webview.panels.ready_count(),
         frameless,
         c.webview.transparent_ok,
         c.tray_created,

@@ -1,0 +1,13 @@
+{
+  "id": "auto-layout",
+  "name": "自动排列",
+  "description": "按编组和锁定状态排布桌面。",
+  "version": "1.0.0",
+  "defaultEnabled": true,
+  "scopes": [
+    "board:cards",
+    "shell:menu",
+    "runtime:connect"
+  ],
+  "entry": "main.js"
+}

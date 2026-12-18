@@ -1,4 +1,5 @@
 pub mod rpc;
+mod panels;
 
 use crate::feed_http::HttpFetchResult;
 use crate::json_min::{json_escape, JsonVal};
@@ -13,6 +14,7 @@ use std::ptr;
 use std::rc::Rc;
 
 pub struct WebViewBridge {
+    pub(crate) panels: panels::Panels,
     pub session_token: String,
     pub loader_dll: HMODULE,
     pub env: *mut c_void,
@@ -27,6 +29,7 @@ pub struct WebViewBridge {
 impl WebViewBridge {
     pub fn new(_paths: AppPaths, _opts: LaunchOptions) -> Self {
         Self {
+            panels: panels::Panels::default(),
             session_token: generate_token(),
             loader_dll: ptr::null_mut(),
             env: ptr::null_mut(),
@@ -44,6 +47,7 @@ impl WebViewBridge {
     }
 
     pub fn shutdown(&mut self) {
+        self.panels.clear();
         unsafe {
             if !self.controller.is_null() {
                 ctrl_close(self.controller);
@@ -341,13 +345,14 @@ const INITIAL_WIDGETS={widgets};
 const APP_INFO={{version:"0.1.0",sdkVersion:"1.0",engine:"rust",desktop:true,dataDir:"{data_dir}",pluginsDir:"{plugins_dir}",widgetsDir:"{widgets_dir}",bundledOrigin:"https://bundled.ambient.local/",hotkeyRegistered:{hk_ok},clickThroughHotkeyRegistered:{ct_hk_ok},backdropSupported:{bd_ok}}};
 const wv=window.chrome&&window.chrome.webview;
 const rawPost=wv&&typeof wv.postMessage==="function"?wv.postMessage.bind(wv):null;
-let flushFn=null, shellStateFn=null, openSettingsFn=null, openShortcutsFn=null;
+let panelFailure=null, flushFn=null, shellStateFn=null, openSettingsFn=null, openShortcutsFn=null;
 const pending=new Map();
 let seq=1;
 if(wv&&typeof wv.addEventListener==="function"){{
   wv.addEventListener("message",function(ev){{
     const m=ev&&ev.data; if(!m) return;
-    if(m.type==="flush_save"&&typeof flushFn==="function"){{ try{{flushFn();}}catch(_){{}} }}
+    if(m.type==="panel_error"&&panelFailure) panelFailure(m.panelId);
+    else if(m.type==="flush_save"&&typeof flushFn==="function"){{ try{{flushFn();}}catch(_){{}} }}
     else if(m.type==="shell_state"&&typeof shellStateFn==="function"){{ try{{shellStateFn(m);}}catch(_){{}} }}
     else if(m.type==="open_settings"&&typeof openSettingsFn==="function"){{ try{{openSettingsFn();}}catch(_){{}} }}
     else if(m.type==="open_shortcuts"&&typeof openShortcutsFn==="function"){{ try{{openShortcutsFn();}}catch(_){{}} }}
@@ -391,7 +396,8 @@ Object.defineProperty(window,"__claimAmbientDesktopVault",{{
       openPluginsDir:function(){{ return post("open_plugins_dir"); }},
       setTheme:function(surface){{ return post("set_theme",{{surface:String(surface||"daylight")}}); }},
       setTitle:function(title){{ return post("set_title",{{title:String(title||"")}}); }},
-      fetchFeed:function(url){{ return rpc("plugin_http_get",{{pluginId:"__core_rss",url:String(url||"")}},12000); }},
+      syncPanel:function(data){{return post("sync_panel",data);}},
+      onPanelError:function(fn){{panelFailure=fn;}},
       pluginHttpGet:function(pluginId,url){{ return rpc("plugin_http_get",{{pluginId:String(pluginId||""),url:String(url||"")}},12000); }},
       pluginStorageGet:function(pluginId){{ return rpc("plugin_storage_get",{{pluginId:String(pluginId||"")}},4000); }},
       pluginStorageSet:function(pluginId,data){{ return rpc("plugin_storage_set",{{pluginId:String(pluginId||""),data:String(data||"{{}}")}},4000); }},
@@ -461,9 +467,9 @@ pub fn trigger_self_test(core: Rc<RefCell<AppCore>>) {
             let mut c = core_done.borrow_mut();
             c.webview.pending_verify_payload = payload;
         }
-        if phase == "phase1" && !hwnd.is_null() {
+        if (phase == "phase1" || phase == "panels") && !hwnd.is_null() {
             unsafe {
-                SetTimer(hwnd, TIMER_VERIFY_FINALIZE_ID, 380, ptr::null_mut());
+                SetTimer(hwnd, TIMER_VERIFY_FINALIZE_ID, if phase == "panels" { 2500 } else { 380 }, ptr::null_mut());
             }
         } else {
             let mut c = core_done.borrow_mut();

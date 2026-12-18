@@ -3,9 +3,10 @@
  *   1. System-wide global hotkeys (System Show/Hide Desktop, Toggle Click-Through)
  *   2. Canvas foreground shortcuts (Undo, Redo, Group, Ungroup, Remove, Zoom, Settings, Shortcuts)
  */
-(function () {
+AmbientShell.definePlugin("shortcut-editor", (ctx) => {
   "use strict";
 
+  if (!ctx.hasScope("shell:settings")) return;
   const D = Desk;
   const P = Plane;
   const B = InputBindings;
@@ -93,7 +94,7 @@
         e.preventDefault();
         shwSearch.focus();
       }
-    });
+    }, { signal: ctx.signal });
     winEl.querySelector("#shw-reset-all").onclick = async () => {
       B.reset();
       await applyGlobalHotkey({ hotkey: "F7", clickThroughHotkey: "Ctrl+Alt+T" });
@@ -115,8 +116,8 @@
         document.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerup", onUp);
       };
-      document.addEventListener("pointermove", onMove);
-      document.addEventListener("pointerup", onUp);
+      document.addEventListener("pointermove", onMove, { signal: ctx.signal });
+      document.addEventListener("pointerup", onUp, { signal: ctx.signal });
     });
 
     winEl.querySelectorAll("[data-shw-res]").forEach((handle) => {
@@ -135,8 +136,8 @@
           document.removeEventListener("pointermove", onMove);
           document.removeEventListener("pointerup", onUp);
         };
-        document.addEventListener("pointermove", onMove);
-        document.addEventListener("pointerup", onUp);
+        document.addEventListener("pointermove", onMove, { signal: ctx.signal });
+        document.addEventListener("pointerup", onUp, { signal: ctx.signal });
       });
     });
 
@@ -320,9 +321,14 @@
     if (window.WindowStack) WindowStack.notifyClosed(winEl);
   }
 
-  window.ShortcutsWindow = {
+  const provider = {
     open,
     close,
     isOpen: () => !!(winEl && !winEl.hidden),
   };
-})();
+  ctx.services.provide("shell.shortcut-editor", provider);
+  ctx.onCleanup(() => {
+    close();
+    winEl?.remove();
+  });
+});

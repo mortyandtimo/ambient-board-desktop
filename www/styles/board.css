@@ -114,6 +114,7 @@ body.cards-hidden #world {opacity:0;pointer-events:none}
 }
 .surface-card[data-shape=circle] .resize.e,.surface-card[data-shape=circle] .resize.s {display:none}
 .surface-card[data-shape=circle] .resize.se {right:12%;bottom:12%}
+.surface-card[hidden] {display:none!important}
 .surface-card:hover {outline-color:var(--card-border)}
 .surface-card.selected {outline:2.5px solid var(--accent)!important;outline-offset:1px!important;z-index:3}
 .surface-card.selected::before {
